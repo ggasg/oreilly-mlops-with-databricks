@@ -1,6 +1,4 @@
 exclude: ^tests/resources/
-# Hooks without their own `stages` run on commit only (not on checkout).
-default_stages: [pre-commit]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -17,16 +15,3 @@ repos:
       - id: ruff
         args: [--fix, --exit-non-zero-on-fix, --show-fixes]
       - id: ruff-format
-  # Keeps the dev bundle's branch_tag in step with the checked-out branch.
-  # Needs a one-time install from the repo root:
-  #   uv run --project mlops pre-commit install \
-  #     -c mlops/.pre-commit-config.yaml --hook-type post-checkout
-  - repo: local
-    hooks:
-      - id: set-branch-tag
-        name: set dev branch_tag
-        entry: python mlops/scripts/set_branch_tag.py
-        language: python
-        stages: [post-checkout]
-        always_run: true
-        pass_filenames: false

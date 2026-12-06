@@ -98,8 +98,8 @@ training set.
 **Practice: close the loop; a model without monitoring is a prototype.**
 
 Reference: [mlops/src/hotel_booking/monitoring.py](../mlops/src/hotel_booking/monitoring.py)
-and [mlops/resources/ml_monitoring.yml](../mlops/resources/ml_monitoring.yml),
-[mlops/resources/alert.yml](../mlops/resources/alert.yml).
+and [mlops/resources/ml_monitoring.job.yml](../mlops/resources/ml_monitoring.job.yml),
+[mlops/resources/mae.alert.yml](../mlops/resources/mae.alert.yml).
 
 - A scheduled job parses the raw inference payload table into a typed monitoring
   table: explicit request/response `StructType` schemas, `from_json`, explode and
@@ -122,7 +122,7 @@ and [mlops/resources/ml_monitoring.yml](../mlops/resources/ml_monitoring.yml),
 **Practice: preprocess → train/register → (condition) → deploy is one scheduled job,
 defined in the bundle.**
 
-See [mlops/resources/ml_pipeline.yml](../mlops/resources/ml_pipeline.yml):
+See [mlops/resources/ml_pipeline.job.yml](../mlops/resources/ml_pipeline.job.yml):
 
 - Tasks are `spark_python_task`s running the thin `scripts/` entry points from the
   deployed wheel, with `depends_on` expressing order and a `condition_task` gating
