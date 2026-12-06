@@ -1,4 +1,4 @@
-name: CI MLOps
+name: CI LLMOps
 
 on:
   pull_request:
@@ -6,10 +6,18 @@ on:
       - 'main'
     paths:
       - 'llmops/**'
+      # a change to this workflow also triggers it
+      - '.github/workflows/ci_llmops.yml'
+  # manual run from the Actions tab ("Run workflow")
+  workflow_dispatch:
 
 jobs:
   pytest_and_checks:
     runs-on: ubuntu-latest
+    # The project (pyproject.toml, databricks.yml) lives in llmops/.
+    defaults:
+      run:
+        working-directory: llmops
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
         with:
