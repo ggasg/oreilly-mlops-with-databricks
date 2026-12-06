@@ -1,4 +1,4 @@
-name: CD MLOps
+name: CD LLMOps
 
 on:
   push:

@@ -1,4 +1,4 @@
-name: CI MLOps
+name: CI LLMOps
 
 on:
   pull_request:
