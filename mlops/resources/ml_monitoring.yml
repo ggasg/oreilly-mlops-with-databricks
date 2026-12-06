@@ -6,21 +6,20 @@ resources:
         quartz_cron_expression: "0 0 9 * * ?"
         timezone_id: "Europe/Amsterdam"
         pause_status: "${var.schedule_pause_status}"
-      tags:
-        project: "hotel-booking"
+      budget_policy_id: "${var.usage_policy_id}"
 
-      job_clusters:
-        - job_cluster_key: "hotel-booking-cluster"
-          new_cluster:
-            spark_version: "17.3.x-scala2.13"
-            data_security_mode: "SINGLE_USER"
-            node_type_id: "Standard_DS3_v2" #"r3.xlarge"
-            driver_node_type_id: "Standard_DS3_v2" #"r3.xlarge"
-            num_workers: 1
+      # job_clusters:
+      #   - job_cluster_key: "hotel-booking-cluster"
+      #     new_cluster:
+      #       spark_version: "17.3.x-scala2.13"
+      #       data_security_mode: "SINGLE_USER"
+      #       node_type_id: "Standard_DS3_v2" #"r3.xlarge"
+      #       driver_node_type_id: "Standard_DS3_v2" #"r3.xlarge"
+      #       num_workers: 1
 
       tasks:
         - task_key: "refresh_monitor_table"
-          job_cluster_key: "hotel-booking-cluster"
+          # job_cluster_key: "hotel-booking-cluster"
           spark_python_task:
             python_file: "../scripts/refresh_monitor.py"
             parameters:
@@ -29,5 +28,10 @@ resources:
               - "${workspace.root_path}"
               - "--env"
               - "${bundle.target}"
-          libraries:
-           - whl: ../dist/*.whl
+          # libraries:
+          #  - whl: ../dist/*.whl
+          environment_key: default
+
+      environments:
+        - environment_key: default
+          spec: "${var.shared_serverless_env}"
