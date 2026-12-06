@@ -6,6 +6,10 @@ on:
       - 'main'
     paths:
       - 'llmops/**'
+      # a change to this workflow also triggers it
+      - '.github/workflows/ci_llmops.yml'
+  # manual run from the Actions tab ("Run workflow")
+  workflow_dispatch:
 
 jobs:
   pytest_and_checks:

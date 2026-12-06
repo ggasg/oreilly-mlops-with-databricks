@@ -6,10 +6,16 @@ on:
       - 'main'
     paths:
       - 'llmops/**'
+      # a change to this workflow also triggers it
+      - '.github/workflows/cd_llmops.yml'
+  # manual run from the Actions tab ("Run workflow")
+  workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # manual runs deploy only from main, never from a feature branch
+    if: github.ref == 'refs/heads/main'
     strategy:
       matrix:
         environment: [acc, prd]
