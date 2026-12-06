@@ -28,10 +28,10 @@ Covers **Chapters 2-6** of the book. Demonstrates a complete ML lifecycle for a 
 
 ```text
 resources/
-├── ml_pipeline.yml     # Lakeflow job: preprocess, train + register, deploy
-├── ml_monitoring.yml   # Lakeflow job: refresh the monitoring table
-├── alert.yml           # SQL alert on a monitoring metric
-└── testing.yml         # notebook test jobs for the chapter demos
+├── ml_pipeline.job.yml     # Lakeflow job: preprocess, train + register, deploy
+├── ml_monitoring.job.yml   # Lakeflow job: refresh the monitoring table
+├── mae.alert.yml           # SQL alert on a monitoring metric
+└── testing/                # notebook test jobs for the chapter demos, one *.job.yml each
 ```
 
 ---

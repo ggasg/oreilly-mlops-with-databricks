@@ -43,6 +43,13 @@ variables:
       environment_version: "4"
       dependencies:
         - dist/*.whl
+  # Unity Catalog location per target; must match project_config.yml.
+  catalog:
+    description: Unity Catalog catalog for this target
+    default: mlops_dev
+  schema:
+    description: Unity Catalog schema of the project
+    default: hotel_booking
   warehouse_id:
     description: Existing SQL warehouse the alert runs on
     default: "2a2a37ed0813f806"
@@ -50,21 +57,30 @@ variables:
     description: Email address notified when the alert fires
     default: "gastonguitart@gmail.com"
 
+# Runs before every bundle command (terminal or VS Code), before variables are
+# read: refreshes branch_tag in .databricks/bundle/dev/variable-overrides.json
+# from the checked-out branch, so dev always deploys to the current branch.
+experimental:
+  scripts:
+    preinit: "python3 scripts/set_branch_tag.py"
+
 sync:
   include:
     - dist/*
 
 include:
-  - resources/*
+  - resources/*.yml
+  # notebook test jobs, one job per file
+  - resources/testing/*.yml
 
 targets:
   # dev naming convention (one deployment per area / bundle / developer / branch):
   #   folder: /Workspace/Shared/<area>/<bundle>/<user>/<branch_tag>
   #   names:  [<area>_<bundle>_<user>_<branch_tag>]_<resource name>  (no spaces)
   #   tags:   area, git_branch, git_commit (+ dev: <user>, added by development mode)
-  # branch_tag is written to .databricks/bundle/dev/variable-overrides.json by the
-  # post-checkout hook (scripts/set_branch_tag.py), so a plain
-  # `databricks bundle deploy` works. Branch and commit tags come from git.
+  # branch_tag is refreshed from git by the preinit script (scripts/set_branch_tag.py)
+  # on every bundle command, so a plain `databricks bundle deploy` works.
+  # Branch and commit tags come from git.
   dev:
     default: true
     mode: development
@@ -90,26 +106,44 @@ targets:
   # every deploy a new deployment with duplicate jobs). The release is tied to
   # the commit instead: CD passes --var git_sha=<sha>, which lands in the job
   # tag git_commit and in the MLflow run / model version tags.
+  # The folder is in the deployer's home (the CD service principal), not under
+  # /Shared, so only the deployer and admins can change it (passes --strict).
   acc:
     workspace:
       host: https://dbc-c6dd6dd2-d4fb.cloud.databricks.com
-      root_path: "/Shared/.bundle/${bundle.target}/${bundle.name}"
+      root_path: "/Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}"
     presets:
       tags:
         area: "${var.area}"
         git_commit: "${var.git_sha}"
     variables:
+      catalog: mlops_acc
       schedule_pause_status: PAUSED
       branch_tag: "${var.git_sha}"
 
   prd:
     workspace:
       host: https://dbc-c6dd6dd2-d4fb.cloud.databricks.com
-      root_path: "/Shared/.bundle/${bundle.target}/${bundle.name}"
+      root_path: "/Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}"
     presets:
       tags:
         area: "${var.area}"
         git_commit: "${var.git_sha}"
     variables:
+      catalog: mlops_prd
       schedule_pause_status: UNPAUSED
       branch_tag: "${var.git_sha}"
+    # Block `bundle destroy` and destroy-then-recreate deploys of the scheduled
+    # production resources (keeps their run history). UI/API deletes still work.
+    resources:
+      jobs:
+        ml-pipeline:
+          lifecycle:
+            prevent_destroy: true
+        hotel-booking-monitor-update:
+          lifecycle:
+            prevent_destroy: true
+      alerts:
+        my_alert:
+          lifecycle:
+            prevent_destroy: true
