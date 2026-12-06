@@ -25,6 +25,10 @@ jobs:
       contents: write # to push tag
     env:
       DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+    # The project (pyproject.toml, databricks.yml) lives in llmops/.
+    defaults:
+      run:
+        working-directory: llmops
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
