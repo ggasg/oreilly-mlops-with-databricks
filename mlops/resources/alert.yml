@@ -1,23 +1,23 @@
 resources:
-  sql_warehouses:
-     hotel_booking_sql_warehouse:
-      name: hotel_booking_sql_warehouse
-      cluster_size: 2X-Small
-      enable_serverless_compute: true
-      max_num_clusters: 1
-      auto_stop_mins: 5
-      warehouse_type: PRO
-      tags:
-        custom_tags:
-          - key: "project"
-            value: "hotel-booking"
+  # sql_warehouses:
+  #    hotel_booking_sql_warehouse:
+  #     name: hotel_booking_sql_warehouse
+  #     cluster_size: 2X-Small
+  #     enable_serverless_compute: true
+  #     max_num_clusters: 1
+  #     auto_stop_mins: 5
+  #     warehouse_type: PRO
+  #     tags:
+  #       custom_tags:
+  #         - key: "project"
+  #           value: "hotel-booking"
   alerts:
     my_alert:
       display_name: hotel-booking-mae-alert
       evaluation:
         notification:
           subscriptions:
-          - user_email: "maria@cauchy.io"
+          - user_email: "${var.alert_email}"
           # - destination_id: "12345"
         comparison_operator: GREATER_THAN
         source:
@@ -33,4 +33,4 @@ resources:
         quartz_cron_schedule: "0 0 10 * * ?"
         timezone_id: Europe/Amsterdam
         pause_status: "${var.schedule_pause_status}"
-      warehouse_id: "${resources.sql_warehouses.hotel_booking_sql_warehouse.id}"
+      warehouse_id: "${var.warehouse_id}"

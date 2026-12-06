@@ -24,7 +24,23 @@ variables:
 # matches project_config.yml
   usage_policy_id:
     description: usage/budget policy id for cost attribution
-    default: cdad6f29-a213-4525-9330-e25b90afbe7a
+    default: c3817059-e0cd-40c7-adad-85d35b43b1b7
+  # Single serverless environment for every job. The wheel pins its own
+  # dependencies (pyproject.toml). Paths here resolve relative to THIS file,
+  # so it is dist/*.whl, not ../dist/*.whl as in resources/.
+  shared_serverless_env:
+    description: Serverless environment spec shared by all jobs
+    type: complex
+    default:
+      environment_version: "4"
+      dependencies:
+        - dist/*.whl
+  warehouse_id:
+    description: Existing SQL warehouse the alert runs on
+    default: "2a2a37ed0813f806"
+  alert_email:
+    description: Email address notified when the alert fires
+    default: "gastonguitart@gmail.com"
 
 sync:
   include:
@@ -38,19 +54,19 @@ targets:
     default: true
     mode: development
     workspace:
-      host: https://adb-971256932836835.15.azuredatabricks.net
+      host: https://dbc-c6dd6dd2-d4fb.cloud.databricks.com
       root_path: "/Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}"
 
   acc:
     workspace:
-      host: https://adb-971256932836835.15.azuredatabricks.net
+      host: https://dbc-c6dd6dd2-d4fb.cloud.databricks.com
       root_path: "/Shared/.bundle/${bundle.target}/${bundle.name}"
     variables:
       schedule_pause_status: PAUSED
 
   prd:
     workspace:
-      host: https://adb-971256932836835.15.azuredatabricks.net
+      host: https://dbc-c6dd6dd2-d4fb.cloud.databricks.com
       root_path: "/Shared/.bundle/${bundle.target}/${bundle.name}"
     variables:
       schedule_pause_status: UNPAUSED
